@@ -1,9 +1,9 @@
 export const projectMeta = {
-  courseName: "Course Name Placeholder",
-  studentName: "Student Name Placeholder",
-  professorName: "Professor Name Placeholder",
-  rollNumber: "Roll Number Placeholder",
-  subtitle: "Interactive Trade Network Analysis and Geospatial Visualization",
+  courseName: "Networks and Complexes",
+  studentName: "Susmita R, BTech 4th year, Department of Chemical Engineering",
+  professorName: "Prof.Udit Bhatia",
+  rollNumber: "22110265",
+  subtitle: "Interactive LPG Trade Network Analysis and Geospatial Visualization",
   description:
     "This project analyzes directed trade relationships between countries using network science metrics and geospatial overlays. The interface combines exporter rankings, centrality analysis, resilience simulations, and recovery insights for presentation-ready exploration.",
 };
