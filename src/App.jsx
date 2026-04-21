@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 import { ComparisonPanel } from "./components/ComparisonPanel";
+import { DegreeDistributionChart } from "./components/DegreeDistributionChart";
 import { FiltersPanel } from "./components/FiltersPanel";
 import { Footer } from "./components/Footer";
 import { HeroSection } from "./components/HeroSection";
@@ -287,16 +288,17 @@ function App() {
                 mapRef={mapRef}
                 onExportPng={() => exportElementAsPng(mapRef.current, "trade-map.png")}
               />
+
+              <DegreeDistributionChart graph={activeGraph} />
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
               <div className="space-y-6">
                 <HubFailureSection
-                  topHubs={filteredOriginalGraph.metrics.topHubsByPageRank}
-                  onSimulateHubFailure={handleRemoveNode}
+                  allNodes={filteredOriginalGraph.nodes}
+                  onRemoveNode={handleRemoveNode}
                   comparison={comparison}
                   removedNodeIds={removedNodeIds}
-                  recovery={recovery}
                 />
 
                 <ComparisonPanel
@@ -315,20 +317,6 @@ function App() {
                   onRemove={handleRemoveNode}
                   onRestore={handleRestoreNode}
                 />
-
-                <div className="panel p-6">
-                  <h3 className="text-lg font-bold text-slate-900">📥 Data Exports</h3>
-                  <p className="mt-2 text-sm leading-7 text-slate-600">
-                    Download current network state as CSV or export visualizations as PNG snapshots.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleDownloadNodeCsv}
-                    className="mt-4 w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
-                  >
-                    Download Node Metrics CSV
-                  </button>
-                </div>
               </div>
             </div>
           </div>

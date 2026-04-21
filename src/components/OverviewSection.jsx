@@ -60,6 +60,15 @@ export function OverviewSection({ metrics, metadata }) {
               </p>
             </div>
           </div>
+
+          <div className="mt-8 rounded-2xl bg-slate-50 border border-slate-200 p-5">
+            <p className="text-sm font-semibold text-slate-700 mb-2">Data Source (Chicago Author-Date):</p>
+            <p className="text-xs text-slate-600 leading-relaxed font-mono">
+              United Nations. n.d. UN Comtrade Plus: Trade Flow. Accessed April 21, 2026.
+              <br />
+              <a href="https://comtradeplus.un.org/TradeFlow" target="_blank" rel="noopener noreferrer" className="text-brand-600 hover:text-brand-700 underline">https://comtradeplus.un.org/TradeFlow</a>
+            </p>
+          </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">

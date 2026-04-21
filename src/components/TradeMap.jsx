@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import L from "leaflet";
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet";
-import { Download } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { dataSourceConfig } from "../config/project";
 import { formatCurrency } from "../utils/format";
 
@@ -34,6 +34,8 @@ const getNodeColor = (node) => {
 };
 
 export function TradeMap({ graph, onSelectNode, mapRef, onExportPng }) {
+  const [selectedMapNode, setSelectedMapNode] = useState(null);
+  
   const mappableNodes = graph.nodes.filter((node) => Number.isFinite(node.lat) && Number.isFinite(node.lng));
   const nodeIds = new Set(mappableNodes.map((node) => node.id));
   const mappableEdges = graph.edges.filter((edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target));
@@ -107,7 +109,10 @@ export function TradeMap({ graph, onSelectNode, mapRef, onExportPng }) {
                       weight: 2.5,
                     }}
                     eventHandlers={{
-                      click: () => onSelectNode(node.id),
+                      click: () => {
+                        onSelectNode(node.id);
+                        setSelectedMapNode(node);
+                      },
                     }}
                   >
                     <Tooltip direction="top" offset={[0, -8]}>
@@ -129,42 +134,116 @@ export function TradeMap({ graph, onSelectNode, mapRef, onExportPng }) {
             )}
           </div>
 
-          <aside className="space-y-3 rounded-3xl bg-gradient-to-b from-slate-50 to-white border border-slate-200 p-5 shadow-soft">
-            <h3 className="text-lg font-bold text-slate-900">Legend</h3>
-            
-            <div className="space-y-3 text-xs">
-              <div>
-                <p className="font-bold text-slate-900 mb-1">🟡 Gold</p>
-                <p className="text-slate-700">Hub country (major trader)</p>
-              </div>
+          <aside className="space-y-3 rounded-3xl bg-gradient-to-b from-slate-50 to-white border border-slate-200 p-5 shadow-soft overflow-y-auto max-h-[700px]">
+            {selectedMapNode ? (
+              <div className="space-y-4">
+                <div className="flex items-start justify-between">
+                  <h3 className="text-lg font-bold text-slate-900">Node Details</h3>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMapNode(null)}
+                    className="text-slate-400 hover:text-slate-600 transition"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
 
-              <div>
-                <p className="font-bold text-slate-900 mb-1">🔴 Red</p>
-                <p className="text-slate-700">Critical connector</p>
-              </div>
+                <div className="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-tight font-bold text-slate-500 mb-1">Country</p>
+                    <p className="text-lg font-bold text-slate-900">{selectedMapNode.label || selectedMapNode.name}</p>
+                    <p className="text-sm text-slate-600">{selectedMapNode.id}</p>
+                  </div>
 
-              <div>
-                <p className="font-bold text-slate-900 mb-1">🟢 Green</p>
-                <p className="text-slate-700">Resilient node</p>
-              </div>
+                  <hr className="border-slate-200" />
 
-              <div>
-                <p className="font-bold text-slate-900 mb-1">🔵 Blue</p>
-                <p className="text-slate-700">Standard trader</p>
-              </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-xs uppercase tracking-tight font-bold text-slate-500 mb-1">Exports</p>
+                      <p className="text-sm font-bold text-slate-900">{formatCurrency(selectedMapNode.totalOutgoing)}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase tracking-tight font-bold text-slate-500 mb-1">Imports</p>
+                      <p className="text-sm font-bold text-slate-900">{formatCurrency(selectedMapNode.totalIncoming)}</p>
+                    </div>
+                  </div>
 
-              <div>
-                <p className="font-bold text-slate-900 mb-1">⚪ Gray</p>
-                <p className="text-slate-700">Isolated</p>
-              </div>
+                  <hr className="border-slate-200" />
 
-              <hr className="my-2 border-slate-200" />
+                  <div className="space-y-2">
+                    <div>
+                      <p className="text-xs uppercase tracking-tight font-bold text-slate-500 mb-1">In-Degree</p>
+                      <p className="text-sm font-bold text-slate-900">{selectedMapNode.inDegree} partners</p>
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase tracking-tight font-bold text-slate-500 mb-1">Out-Degree</p>
+                      <p className="text-sm font-bold text-slate-900">{selectedMapNode.outDegree} partners</p>
+                    </div>
+                    <div>
+                      <p className="text-xs uppercase tracking-tight font-bold text-slate-500 mb-1">PageRank</p>
+                      <p className="text-sm font-bold text-slate-900">{selectedMapNode.pageRank.toFixed(4)}</p>
+                    </div>
+                  </div>
 
-              <div className="text-slate-700">
-                <p className="font-bold text-slate-900">Size = Export volume</p>
-                <p>Larger = more exports</p>
+                  <hr className="border-slate-200" />
+
+                  <div className="space-y-1">
+                    {selectedMapNode.isHub && (
+                      <p className="text-xs px-2 py-1 bg-amber-50 text-amber-800 rounded-lg font-semibold">🟡 Hub Country</p>
+                    )}
+                    {selectedMapNode.isCritical && (
+                      <p className="text-xs px-2 py-1 bg-red-50 text-red-800 rounded-lg font-semibold">🔴 Critical Connector</p>
+                    )}
+                    {selectedMapNode.isResilient && (
+                      <p className="text-xs px-2 py-1 bg-green-50 text-green-800 rounded-lg font-semibold">🟢 Resilient Node</p>
+                    )}
+                    {selectedMapNode.isIsolated && (
+                      <p className="text-xs px-2 py-1 bg-slate-50 text-slate-800 rounded-lg font-semibold">⚪ Isolated</p>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-3">
+                <h3 className="text-lg font-bold text-slate-900">Legend</h3>
+                
+                <div className="space-y-3 text-xs">
+                  <div>
+                    <p className="font-bold text-slate-900 mb-1">🟡 Gold</p>
+                    <p className="text-slate-700">Hub country (major trader)</p>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-slate-900 mb-1">🔴 Red</p>
+                    <p className="text-slate-700">Critical connector</p>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-slate-900 mb-1">🟢 Green</p>
+                    <p className="text-slate-700">Resilient node</p>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-slate-900 mb-1">🔵 Blue</p>
+                    <p className="text-slate-700">Standard trader</p>
+                  </div>
+
+                  <div>
+                    <p className="font-bold text-slate-900 mb-1">⚪ Gray</p>
+                    <p className="text-slate-700">Isolated</p>
+                  </div>
+
+                  <hr className="my-2 border-slate-200" />
+
+                  <div className="text-slate-700">
+                    <p className="font-bold text-slate-900">Size = Export volume</p>
+                    <p>Larger = more exports</p>
+                  </div>
+
+                  <p className="text-xs text-slate-500 italic mt-3">Click on a country marker to view details</p>
+                </div>
+              </div>
+            )}
           </aside>
         </div>
       </div>

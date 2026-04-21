@@ -3,27 +3,26 @@ import { formatDecimal } from "../utils/format";
 import { useState, useMemo } from "react";
 
 export function HubFailureSection({
-  topHubs,
-  onSimulateHubFailure,
+  allNodes,
+  onRemoveNode,
   comparison,
   removedNodeIds,
-  recovery,
 }) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   
-  // Sort hubs by PageRank (highest first)
-  const sortedHubs = [...topHubs].sort((a, b) => b.pageRank - a.pageRank);
+  // Sort nodes by PageRank (highest first)
+  const sortedNodes = [...allNodes].sort((a, b) => b.pageRank - a.pageRank);
   
-  // Filter hubs based on search query
-  const filteredHubs = useMemo(() => {
-    if (!searchQuery.trim()) return sortedHubs;
+  // Filter nodes based on search query
+  const filteredNodes = useMemo(() => {
+    if (!searchQuery.trim()) return sortedNodes;
     const query = searchQuery.toLowerCase();
-    return sortedHubs.filter(hub => {
-      const label = (hub.label || hub.name || hub.id).toLowerCase();
+    return sortedNodes.filter(node => {
+      const label = (node.label || node.name || node.id).toLowerCase();
       return label.includes(query);
     });
-  }, [searchQuery, sortedHubs]);
+  }, [searchQuery, sortedNodes]);
   return (
     <section id="analysis" className="space-y-6">
       <div className="panel p-8">
@@ -32,8 +31,8 @@ export function HubFailureSection({
             <ShieldAlert size={24} />
           </div>
           <div>
-            <p className="section-kicker">Hub Failure Analysis & Resilience Testing</p>
-            <h2 className="section-title mt-2">Stress-test the network by removing major hubs</h2>
+            <p className="section-kicker">Network Node Removal & Impact Analysis</p>
+            <h2 className="section-title mt-2">Research impact by removing any node from the network</h2>
           </div>
         </div>
 
@@ -46,7 +45,7 @@ export function HubFailureSection({
                 className="w-full rounded-3xl border-2 border-slate-300 bg-white px-6 py-4 text-left font-bold text-slate-900 transition hover:border-brand-300 hover:bg-brand-50 flex items-center justify-between"
               >
                 <span className="flex items-center gap-2">
-                  <span>🎯 Select Hub to Test</span>
+                  <span>🔍 Select Node to Remove</span>
                   {removedNodeIds.length > 0 && (
                     <span className="ml-2 inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">
                       {removedNodeIds.length} active
@@ -63,7 +62,7 @@ export function HubFailureSection({
                       <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
                         type="text"
-                        placeholder="Search hubs..."
+                        placeholder="Search nodes..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
@@ -81,36 +80,36 @@ export function HubFailureSection({
                     </div>
                   </div>
                   <div className="max-h-64 overflow-y-auto">
-                    {filteredHubs.length > 0 ? (
-                      filteredHubs.map((hub, idx) => (
+                    {filteredNodes.length > 0 ? (
+                      filteredNodes.map((node, idx) => (
                         <button
-                          key={hub.id}
+                          key={node.id}
                           type="button"
                           onClick={() => {
-                            onSimulateHubFailure(hub.id);
+                            onRemoveNode(node.id);
                             setShowDropdown(false);
                             setSearchQuery("");
                           }}
                           className={`w-full px-6 py-3.5 text-left border-b last:border-b-0 transition hover:bg-slate-50 flex items-center justify-between ${
-                            removedNodeIds.includes(hub.id) ? "bg-rose-50" : ""
+                            removedNodeIds.includes(node.id) ? "bg-rose-50" : ""
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-slate-900 truncate text-sm">#{idx + 1} {hub.label || hub.name || hub.id}</p>
-                            <p className="text-xs text-slate-500 truncate">PageRank {formatDecimal(hub.pageRank, 4)}</p>
+                            <p className="font-bold text-slate-900 truncate text-sm">#{idx + 1} {node.label || node.name || node.id}</p>
+                            <p className="text-xs text-slate-500 truncate">PageRank {formatDecimal(node.pageRank, 4)}</p>
                           </div>
                           <span className={`ml-2 rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap flex-shrink-0 ${
-                            removedNodeIds.includes(hub.id)
+                            removedNodeIds.includes(node.id)
                               ? "bg-rose-200 text-rose-800"
                               : "bg-slate-200 text-slate-700"
                           }`}>
-                            {removedNodeIds.includes(hub.id) ? "🔴" : "⚡"}
+                            {removedNodeIds.includes(node.id) ? "🔴 Removed" : "⚡ Active"}
                           </span>
                         </button>
                       ))
                     ) : (
                       <div className="px-6 py-8 text-center">
-                        <p className="text-sm text-slate-500">No hubs match "<strong>{searchQuery}</strong>"</p>
+                        <p className="text-sm text-slate-500">No nodes match "<strong>{searchQuery}</strong>"</p>
                       </div>
                     )}
                   </div>
@@ -171,18 +170,6 @@ export function HubFailureSection({
                 <div className="rounded-2xl bg-white border border-slate-200 p-4">
                   <p className="font-bold text-slate-900 mb-2 text-sm">📊 What This Means</p>
                   <p className="text-xs leading-6 text-slate-700 line-clamp-3">{comparison.explanation}</p>
-                </div>
-
-                <div className="rounded-2xl bg-white border border-slate-200 p-4">
-                  <p className="font-bold text-slate-900 mb-3 text-sm">💡 Recovery Strategies</p>
-                  <ul className="space-y-1.5">
-                    {recovery.recommendations.map((rec, idx) => (
-                      <li key={idx} className="flex gap-2 text-xs text-slate-700 leading-5">
-                        <span className="flex-shrink-0 text-green-600 font-bold">✓</span>
-                        <span className="line-clamp-2">{rec}</span>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </div>
             ) : (
