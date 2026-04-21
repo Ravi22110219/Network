@@ -167,10 +167,7 @@ export function HubFailureSection({
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white border border-slate-200 p-4">
-                  <p className="font-bold text-slate-900 mb-2 text-sm">📊 What This Means</p>
-                  <p className="text-xs leading-6 text-slate-700 line-clamp-3">{comparison.explanation}</p>
-                </div>
+                
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-12 text-center">
