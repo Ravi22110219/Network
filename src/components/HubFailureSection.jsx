@@ -151,11 +151,8 @@ export function HubFailureSection({
                   </div>
 
                   <div className="rounded-2xl bg-white border border-slate-200 p-3 text-center">
-                    <div className="flex justify-center mb-1.5">
-                      <TrendingDown size={18} className="text-amber-500" />
-                    </div>
-                    <p className="text-xs uppercase tracking-tight text-slate-500 font-semibold mb-1">Loss %</p>
-                    <p className="text-2xl font-extrabold text-slate-900">{(comparison.reachabilityDrop * 100).toFixed(0)}%</p>
+    
+      
                   </div>
 
                   <div className="rounded-2xl bg-white border border-slate-200 p-3 text-center">
